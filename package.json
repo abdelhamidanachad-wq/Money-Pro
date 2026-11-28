@@ -1,0 +1,7 @@
+{
+  "name": "money-pro-static",
+  "private": true,
+  "scripts": {
+    "vercel-build": "echo Money-Pro is a static HTML app; no npm build is required."
+  }
+}
