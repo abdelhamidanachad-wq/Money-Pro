@@ -1,4 +1,5 @@
 window.ARCHIVED_HISTORY = [
+
     {"id":1700000000001,"date":"2026-01-01","type":"Income","category":"Salary","amount":4500,"note":"January income","account":"Cash"},
     {"id":1700000000002,"date":"2026-01-02","type":"Expense","category":"Home","amount":3200,"note":"Loyer + caution","account":"Cash"},
     {"id":1700000000003,"date":"2026-02-01","type":"Income","category":"Salary","amount":3500,"note":"February income","account":"Cash"},
@@ -430,4 +431,5 @@ window.ARCHIVED_HISTORY = [
     {"id":1700000000429,"date":"2026-07-26","type":"Expense","category":"Transport","amount":75,"note":"Transport travail","account":"Cash"},
     {"id":1700000000430,"date":"2026-07-26","type":"Expense","category":"Cafe","amount":25,"note":"Coffee","account":"Cash"},
     {"id":1700000000431,"date":"2026-07-26","type":"Expense","category":"Dining","amount":30,"note":"Lunch","account":"Cash"}
+
 ];
