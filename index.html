@@ -18,11 +18,18 @@
 <nav class="tabs"><button class="tab active" data-tab="overview">Overview</button><button class="tab" data-tab="transactions">Transactions</button><button class="tab" data-tab="budget">Budget</button><button class="tab" data-tab="history">Imported history</button></nav>
 <section id="overview"><div class="layout"><div class="panel"><h2>Recent activity</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Note</th><th>Amount</th></tr></thead><tbody id="recent"></tbody></table></div></div><div class="panel"><h2>Monthly snapshot</h2><div id="snapshot" class="empty">No transaction data yet</div><div class="note">Historical entries are kept in their original form and are not silently converted into new transactions.</div></div></div></section>
 <section id="transactions" class="hidden"><div class="layout"><div class="panel"><h2>Add transaction</h2><form id="txform"><div class="formgrid"><div><label>Date</label><input type="date" id="date" required></div><div><label>Type</label><select id="type"><option>Expense</option><option>Income</option></select></div><div><label>Category</label><input id="category" placeholder="Groceries, Salary..." required></div><div><label>Amount (DH)</label><input id="amount" type="number" min=".01" step=".01" required></div><div><label>Account</label><input id="account" value="Cash"></div><div><label>Note</label><input id="note" placeholder="Optional"></div></div><button type="submit">Save transaction</button></form></div><div class="panel"><h2>All transactions</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Amount</th><th></th></tr></thead><tbody id="alltx"></tbody></table></div></div></div></section>
-<section id="budget" class="hidden"><div class="panel"><h2>Budget period · 28 Nov – 28 Dec 2026</h2><div class="grid" style="grid-template-columns:repeat(3,1fr)"><div><div class="k">Funds planned</div><div class="val">9,300 DH</div></div><div><div class="k">Planned expenses</div><div class="val">9,265 DH</div></div><div><div class="k">Projected remainder</div><div class="val green">35 DH</div></div></div><p class="note">The 450 DH side income is a forecast, not received income. Daily targets: 115 DH on workdays and 25 DH on weekends. Edit this budget in the app's stored settings after initial import.</p><div id="budgetitems"></div></div></section>
+<section id="budget" class="hidden"><div class="panel"><h2>Budget period · 28 Nov – 27 Dec 2026</h2><div class="grid" style="grid-template-columns:repeat(3,1fr)">
+<div><div class="k">Cash</div><div class="val">1,120 DH</div></div>
+<div><div class="k">Bank</div><div class="val">6,830 DH</div></div>
+<div><div class="k">Total available</div><div class="val green">7,950 DH</div></div>
+</div>
+<p class="note">Actual balances · 28 Nov 2026, 13:30. Monday: +500 DH repayment from Ayman (expected, not received); −300 DH debt (planned). Daily caps: 115 DH weekdays / 25 DH weekends. Salary on 28 Dec is outside this forecast.</p>
+<div id="budgetitems"></div>
+<p class="note">Historical archive: 431 records from 1 Jan to 26 Jul 2026. August–November records are not in the supplied archive and have not been invented.</p></div></section>
 <section id="history" class="hidden"><div class="panel"><div class="rowhead"><h2>Imported historical archive</h2><span class="badge" id="historycount">0 records</span></div><p class="note">The provided archive file is attached to this repository as source data. The entries below are displayed separately from manually entered live transactions to avoid double counting.</p><div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Note</th><th>Account</th><th>Amount</th></tr></thead><tbody id="historyrows"></tbody></table></div></div></section>
 <footer class="note" style="margin:24px 0">Money Pro · Data is saved in this browser. Use Export backup regularly. For multi-device sync, connect a database before relying on it as your sole ledger.</footer>
 </main>
-<script src="./budget-history.js"></script>
+<script src="./budget-history.js"></script><script src="./budget-plan.js"></script>
 <script>
 const KEY='moneypro_transactions_v1';
 const money=n=>new Intl.NumberFormat('fr-MA',{maximumFractionDigits:2}).format(n||0)+' DH';
@@ -46,6 +53,11 @@ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{doc
 document.getElementById('export').onclick=()=>{const blob=new Blob([JSON.stringify({transactions:tx,archivedHistory:history,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='money-pro-backup.json';a.click();URL.revokeObjectURL(a.href)};
 document.getElementById('historycount').textContent=history.length+' records';
 document.getElementById('historyrows').innerHTML=history.map(x=>'<tr><td>'+x.date+'</td><td>'+x.type+'</td><td>'+esc(x.category)+'</td><td>'+esc(x.note)+'</td><td>'+esc(x.account)+'</td><td>'+money(x.amount)+'</td></tr>').join('');
-document.getElementById('budgetitems').innerHTML=['Rent · 1,600 DH','Appliance credit · 1,250 DH','Groceries · 700 DH','Internet · 50 DH','Wife contribution · 500 DH','Debt · 450 DH','Couch · 1,500 DH','Shoes · 250 DH','Pants · 300 DH','Transport · 1,470 DH','Lunch · 420 DH'].map(x=>'<p>'+x+'</p>').join('');
+const plan=window.MONEY_PRO_PLAN;
+document.getElementById('budgetitems').innerHTML =
+  '<h3>Planned expenses</h3>' +
+  plan.plannedExpenses.map(x=>'<p><span class="badge">'+x.date+'</span> '+esc(x.category)+' · <b>'+money(x.amount)+'</b> <span class="badge">planned</span></p>').join('') +
+  '<h3>Expected Monday · 30 Nov</h3><p>Debt repayment: <b>300 DH</b> (planned)</p><p>Ayman repayment: <b class="green">+500 DH</b> (expected, not received)</p>' +
+  '<h3>Daily spending caps</h3><p>Weekday: <b>115 DH</b> · Weekend: <b>25 DH</b></p>';
 document.getElementById('date').value=new Date().toISOString().slice(0,10);render();
 </script></body></html>
